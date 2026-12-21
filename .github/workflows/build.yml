@@ -130,8 +130,6 @@ jobs:
             TITLE="OneClient Android (Latest Build #${GITHUB_RUN_NUMBER})"
           fi
           gh release view "$RELEASE_TAG" >/dev/null 2>&1 || gh release create "$RELEASE_TAG" --title "$TITLE" --notes "Auto-published APKs from workflow run #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})." --latest
-          gh release edit "$RELEASE_TAG" --title "$TITLE" --notes "Auto-published APKs from workflow run #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7}).
-
-- **OneClient-arm64-${LOWER_VAR}.apk** — modern 64-bit Android phones
-- **OneClient-arm-${LOWER_VAR}.apk** — older 32-bit Android phones" --latest
+          NOTES=$(printf 'Auto-published APKs from workflow run #%s (%s).\n\n- **OneClient-arm64-%s.apk** — modern 64-bit Android phones\n- **OneClient-arm-%s.apk** — older 32-bit Android phones' "${GITHUB_RUN_NUMBER}" "${GITHUB_SHA::7}" "$LOWER_VAR" "$LOWER_VAR")
+          gh release edit "$RELEASE_TAG" --title "$TITLE" --notes "$NOTES" --latest
           gh release upload "$RELEASE_TAG" release-files/*.apk --clobber

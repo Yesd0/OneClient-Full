@@ -235,6 +235,7 @@ fun SelectGameVersionScreen(
                 isVisible = isVisible,
                 viewModel = viewModel,
                 eventViewModel = eventViewModel,
+                onOpenOneClientPack = onOpenOneClientPack,
                 onVersionSelect = onVersionSelect
             )
         }
@@ -260,6 +261,7 @@ private fun SelectGameVersionContent(
     isVisible: Boolean,
     viewModel: VersionsViewModel,
     eventViewModel: EventViewModel,
+    onOpenOneClientPack: ((projectId: String, iconUrl: String) -> Unit)? = null,
     onVersionSelect: (MinecraftVersion) -> Unit
 ) {
     val ctx = rememberAnimatedContext(isVisible = isVisible)

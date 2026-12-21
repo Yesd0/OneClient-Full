@@ -70,8 +70,10 @@ fun findBestRAMAllocation(context: Context): Int {
         deviceRam < 1536 -> 448
         deviceRam < 2048 -> 656
         deviceRam < 3064 -> 936
-        deviceRam < 4096 -> 1144
-        deviceRam < 6144 -> 1536
-        else -> 2048 //Default RAM allocation for 64 bits
+        deviceRam < 4096 -> 1280
+        deviceRam < 6144 -> 2048
+        deviceRam < 8192 -> 2816
+        deviceRam < 12288 -> 3584
+        else -> 4608 // Tuned default for OneClient + Sodium on 64-bit devices
     }
 }

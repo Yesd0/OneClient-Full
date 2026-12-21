@@ -42,7 +42,7 @@ object LauncherSettings : SettingsRegistry() {
     /**
      * 自定义颜色主题色
      */
-    val launcherCustomColor = intSetting("launcherCustomColor", Color(0xFF8B5CF6).toArgb())
+    val launcherCustomColor = intSetting("launcherCustomColor", Color(0xFF2563EB).toArgb())
 
     /**
      * 自定义颜色配色风格

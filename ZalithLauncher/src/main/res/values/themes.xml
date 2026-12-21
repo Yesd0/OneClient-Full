@@ -5,7 +5,7 @@
         <item name="android:windowContentOverlay">@null</item>
     </style>
     <style name="AppTheme.SplashScreen" parent="@style/Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#0E1019</item>
+        <item name="windowSplashScreenBackground">#0F141D</item>
         <item name="postSplashScreenTheme">@style/AppTheme.ZalithLauncher</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_launcher</item>
         <item name="windowSplashScreenAnimationDuration">200</item>

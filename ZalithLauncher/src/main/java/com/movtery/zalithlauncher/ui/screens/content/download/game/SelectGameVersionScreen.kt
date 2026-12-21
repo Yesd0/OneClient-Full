@@ -19,7 +19,11 @@
 package com.movtery.zalithlauncher.ui.screens.content.download.game
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -210,6 +214,7 @@ sealed interface SelectGameVersionHost {
 fun SelectGameVersionScreen(
     host: SelectGameVersionHost,
     eventViewModel: EventViewModel,
+    onOpenOneClientPack: ((projectId: String, iconUrl: String) -> Unit)? = null,
     onVersionSelect: (MinecraftVersion) -> Unit = {}
 ) {
     val viewModel = viewModel(
@@ -320,6 +325,7 @@ private fun SelectGameVersionContent(
                         VersionList(
                             modifier = Modifier.weight(1f),
                             versions = state.versions,
+                            onOpenOneClientPack = onOpenOneClientPack,
                             onVersionSelect = onVersionSelect,
                             openLink = { url ->
                                 eventViewModel.sendEvent(EventViewModel.Event.OpenLink(url))
@@ -469,6 +475,7 @@ private fun VersionTypeItem(
 private fun VersionList(
     modifier: Modifier = Modifier,
     versions: List<MinecraftVersion>,
+    onOpenOneClientPack: ((projectId: String, iconUrl: String) -> Unit)? = null,
     onVersionSelect: (MinecraftVersion) -> Unit,
     openLink: (url: String) -> Unit
 ) {
@@ -481,6 +488,53 @@ private fun VersionList(
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
         state = scrollState,
     ) {
+        if (onOpenOneClientPack != null) {
+            item(key = "oneclient_featured_header") {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp, bottom = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Official OneClient (OG In-Game UI)",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OneClientFeaturedCard(
+                            modifier = Modifier.weight(1f),
+                            badge = "OG CLIENT",
+                            title = "OneClient (Main)",
+                            subtitle = "152 mods • Sodium • OneConfig • 1.21.11 / 26.x",
+                            onClick = {
+                                onOpenOneClientPack(
+                                    "QhX1nx34",
+                                    "https://cdn.modrinth.com/data/QhX1nx34/687225dfdcd2784be2b7dbce34a5b699e5087525_96.webp"
+                                )
+                            }
+                        )
+                        OneClientFeaturedCard(
+                            modifier = Modifier.weight(1f),
+                            badge = "SKYBLOCK",
+                            title = "OneClient SkyBlock",
+                            subtitle = "Hypixel SkyBlock Edition • 1.21.11 / 26.x",
+                            onClick = {
+                                onOpenOneClientPack(
+                                    "ZDWaC32U",
+                                    "https://cdn.modrinth.com/data/ZDWaC32U/687225dfdcd2784be2b7dbce34a5b699e5087525_96.webp"
+                                )
+                            }
+                        )
+                    }
+                    HorizontalDivider(modifier = Modifier.padding(top = 4.dp))
+                }
+            }
+        }
         items(versions) { version ->
             VersionItemLayout(
                 modifier = Modifier
@@ -646,6 +700,47 @@ private fun getVersionComponents(
                 stringResource(R.string.generic_unknown),
                 null,
                 version.summary?.let { stringResource(it) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun OneClientFeaturedCard(
+    modifier: Modifier = Modifier,
+    badge: String,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .clickable { onClick() },
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f))
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                text = badge,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.ExtraBold
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

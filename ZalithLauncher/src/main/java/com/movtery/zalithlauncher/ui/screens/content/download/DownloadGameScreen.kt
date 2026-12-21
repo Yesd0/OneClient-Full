@@ -180,7 +180,8 @@ fun DownloadGameScreen(
     downloadScreenKey: TitledNavKey?,
     downloadGameScreenKey: TitledNavKey?,
     onCurrentKeyChange: (TitledNavKey?) -> Unit,
-    eventViewModel: EventViewModel
+    eventViewModel: EventViewModel,
+    onOpenOneClientPack: ((projectId: String, iconUrl: String) -> Unit)? = null
 ) {
     val viewModel: GameDownloadViewModel = rememberGameDownloadViewModel(key)
 
@@ -235,6 +236,7 @@ fun DownloadGameScreen(
                             downloadGameScreenKey = downloadGameScreenKey
                         ),
                         eventViewModel = eventViewModel,
+                        onOpenOneClientPack = onOpenOneClientPack,
                     ) { version ->
                         backStack.navigateTo(
                             NormalNavKey.DownloadGame.Addons(

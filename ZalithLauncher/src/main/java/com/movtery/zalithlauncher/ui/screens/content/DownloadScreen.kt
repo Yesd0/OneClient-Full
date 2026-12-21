@@ -28,7 +28,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
@@ -186,6 +189,38 @@ private fun TabMenu(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(modifier = Modifier.height(12.dp))
+        NavigationRailItem(
+            selected = false,
+            onClick = {
+                backScreenViewModel.swapToCategoryAddon(
+                    platform = Platform.MODRINTH,
+                    classes = PlatformClasses.MOD_PACK,
+                    projectId = "QhX1nx34",
+                    iconUrl = "https://cdn.modrinth.com/data/QhX1nx34/687225dfdcd2784be2b7dbce34a5b699e5087525_96.webp"
+                )
+            },
+            icon = {
+                Image(
+                    painter = painterResource(R.drawable.ic_launcher_foreground),
+                    contentDescription = "OneClient",
+                    modifier = Modifier.size(26.dp)
+                )
+            },
+            label = {
+                MarqueeText(
+                    text = "OneClient",
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        HorizontalDivider(
+            modifier = Modifier
+                .padding(vertical = 6.dp)
+                .fillMaxWidth(0.4f)
+                .alpha(0.4f),
+            color = MaterialTheme.colorScheme.onSurface
+        )
         downloadsList.forEach { item ->
             if (item.division) {
                 HorizontalDivider(
@@ -253,7 +288,15 @@ private fun NavigationUI(
                         onCurrentKeyChange = { newKey ->
                             backScreenViewModel.downloadGameScreen.currentKey = newKey
                         },
-                        eventViewModel = eventViewModel
+                        eventViewModel = eventViewModel,
+                        onOpenOneClientPack = { projectId, iconUrl ->
+                            backScreenViewModel.swapToCategoryAddon(
+                                platform = Platform.MODRINTH,
+                                classes = PlatformClasses.MOD_PACK,
+                                projectId = projectId,
+                                iconUrl = iconUrl
+                            )
+                        }
                     )
                 }
                 entry<NestedNavKey.DownloadModPack> { key ->

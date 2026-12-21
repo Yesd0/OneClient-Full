@@ -19,6 +19,9 @@ on:
       LEGAL_DOCS_TOKEN:
         required: false
 
+permissions:
+  contents: write
+
 jobs:
   build:
     if: github.event_name != 'pull_request'
@@ -91,3 +94,44 @@ jobs:
         with:
           name: debug apk (${{ matrix.arch }})
           path: ZalithLauncher/build/outputs/apk/debug/*.apk
+
+  publish-release:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download built APKs
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded-apks
+
+      - name: Prepare and publish APKs to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VARIANT: ${{ inputs.variant }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-files
+          LOWER_VAR=$(echo "$VARIANT" | tr '[:upper:]' '[:lower:]')
+          for arch in arm64 arm; do
+            APK=$(find downloaded-apks -type f -name "*.apk" -path "*${arch}*" | head -n 1 || true)
+            if [ -n "$APK" ]; then
+              cp "$APK" "release-files/OneClient-${arch}-${LOWER_VAR}.apk"
+            fi
+          done
+          ls -lh release-files/
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            RELEASE_TAG="${GITHUB_REF_NAME}"
+            TITLE="OneClient Android ${GITHUB_REF_NAME}"
+          else
+            RELEASE_TAG="latest"
+            TITLE="OneClient Android (Latest Build #${GITHUB_RUN_NUMBER})"
+          fi
+          gh release view "$RELEASE_TAG" >/dev/null 2>&1 || gh release create "$RELEASE_TAG" --title "$TITLE" --notes "Auto-published APKs from workflow run #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})." --latest
+          gh release edit "$RELEASE_TAG" --title "$TITLE" --notes "Auto-published APKs from workflow run #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7}).
+
+- **OneClient-arm64-${LOWER_VAR}.apk** — modern 64-bit Android phones
+- **OneClient-arm-${LOWER_VAR}.apk** — older 32-bit Android phones" --latest
+          gh release upload "$RELEASE_TAG" release-files/*.apk --clobber
